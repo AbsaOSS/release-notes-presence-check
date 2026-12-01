@@ -21,10 +21,73 @@ on:
       - '**'
     types: [ opened, synchronize, reopened ]
 
+permissions:
+  contents: read
+
 jobs:
-  static-code-analysis:
+  quality-gates:
+    name: Quality Gates
     runs-on: ubuntu-latest
-    name: Pylint Static Code Analysis
+
+    env:
+      # Fail when uv.lock is out of date with pyproject.toml instead of updating it.
+      UV_LOCKED: '1'
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Set up uv and Python
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          # Bumped manually (Dependabot does not update it); keep in sync with action.yml.
+          version: '0.13.9'
+          require-checksums: 'true'
+          python-version: '3.11'
+          enable-cache: 'true'
+
+      - name: Install dependencies
+        id: setup
+        run: make setup
+
+      # Every gate runs even when an earlier one fails, so a single run reports all violations.
+      - name: Lint (Ruff)
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: make lint
+
+      - name: Format check (Ruff)
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: make format-check
+
+      - name: Security (Ruff flake8-bandit)
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: make security
+
+      - name: Complexity (Ruff mccabe)
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: make complexity
+
+      - name: Dependency audit (uv audit)
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: make audit
+
+      - name: Type check (mypy)
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: make typecheck
+
+      - name: Unit tests with coverage (pytest)
+        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
+        run: make coverage
+
+  action-smoke-test:
+    name: Action Smoke Test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -35,99 +98,15 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: '3.11'
-          cache: 'pip'
 
-      - name: Install dependencies
-        run: |
-          pip install -r requirements.txt
-
-      - name: Analyze code with Pylint
-        id: analyze-code
-        run: |
-          pylint_score=$(pylint $(git ls-files '*.py')| grep 'rated at' | awk '{print $7}' | cut -d'/' -f1)
-          echo "PYLINT_SCORE=$pylint_score" >> $GITHUB_ENV
-
-      - name: Check Pylint score
-        run: |
-          if (( $(echo "$PYLINT_SCORE < 9.5" | bc -l) )); then
-            echo "Failure: Pylint score is below 9.5 (project score: $PYLINT_SCORE)."
-            exit 1
-          else
-            echo "Success: Pylint score is above 9.5 (project score: $PYLINT_SCORE)."
-          fi
-
-  code-format-check:
-    runs-on: ubuntu-latest
-    name: Black Format Check
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      # Runs the composite action from this pull request, the same way consumers call it,
+      # against merged PR #35, whose description contains valid release notes.
+      - name: Run action from this pull request
+        uses: ./
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          persist-credentials: false
-
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: '3.11'
-          cache: 'pip'
-
-      - name: Install dependencies
-        run: |
-          pip install -r requirements.txt
-
-      - name: Check code format with Black
-        id: check-format
-        run: |
-          black --check $(git ls-files '*.py')
-
-  unit-test:
-    name: Unit Tests
-    runs-on: ubuntu-latest
-
-    defaults:
-      run:
-        shell: bash
-
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: '3.11'
-          cache: 'pip'
-
-      - name: Install Python dependencies
-        run: |
-          pip install -r requirements.txt
-
-      - name: Set PYTHONPATH environment variable
-        run: echo "PYTHONPATH=${GITHUB_WORKSPACE}/version_tag_check/version_tag_check" >> $GITHUB_ENV
-
-      - name: Check code coverage with Pytest
-        run: pytest --cov=. -v tests/ --cov-fail-under=80
-
-  mypy-check:
-    runs-on: ubuntu-latest
-    name: Mypy Type Check
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
-        with:
-          python-version: '3.11'
-          cache: 'pip'
-
-      - name: Install dependencies
-        run: |
-          pip install -r requirements.txt
-      - name: Check types with Mypy
-        id: check-types
-        run: |
-          mypy .
+          github-repository: ${{ github.repository }}
+          pr-number: 35
+          title: '## [Rr]elease [Nn]otes'
+          skip-placeholders: 'TBD'

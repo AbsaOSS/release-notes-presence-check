@@ -17,7 +17,6 @@
 import logging
 import os
 import sys
-
 from logging import StreamHandler
 
 from release_notes_presence_check.utils.logging_config import setup_logging
@@ -45,6 +44,7 @@ def validate_logging_config(mock_logging_setup, caplog, expected_level, expected
 
 
 # setup_logging
+
 
 def test_setup_logging_default_logging_level(mock_logging_setup, caplog):
     with caplog.at_level(logging.INFO):

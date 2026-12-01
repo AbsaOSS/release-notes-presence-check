@@ -20,12 +20,13 @@ This module contains the GitHubRepository class that is used to interact with th
 
 import logging
 import sys
+from http import HTTPStatus
+
 import requests
 
 logger = logging.getLogger(__name__)
 
 
-# pylint: disable=too-few-public-methods
 class GitHubRepository:
     """
     A class that represents a GitHub repository and provides methods to interact
@@ -53,7 +54,7 @@ class GitHubRepository:
         """
         pr_url = f"https://api.github.com/repos/{self.owner}/{self.repo}/pulls/{pr_number}"
         response = requests.get(pr_url, headers=self.headers, timeout=5)
-        if response.status_code != 200:
+        if response.status_code != HTTPStatus.OK:
             logger.error("Error fetching PR details. Status code: %s", response.status_code)
             sys.exit(1)
 

@@ -5,12 +5,11 @@
 - [Requirements](#requirements)
 - [Inputs](#inputs)
 - [Usage](#usage)
-- [Running Static Code Analysis](#running-static-code-analysis)
-- [Run Black Tool Locally](#run-black-tool-locally)
-- [Run mypy Tool Locally](#run-mypy-tool-locally)
-- [Running Unit Test](#running-unit-test)
-- [Code Coverage](#code-coverage)
-- [Run Action Locally](#run-action-locally)
+- [Developer Guide](#developer-guide)
+  - [Prerequisites](#prerequisites)
+  - [Set Up the Environment](#set-up-the-environment)
+  - [Quality Gates](#quality-gates)
+  - [Run Action Locally](#run-action-locally)
 - [Contribution Guidelines](#contribution-guidelines)
 - [License Information](#license-information)
 - [Contact or Support Information](#contact-or-support-information)
@@ -37,7 +36,9 @@ This section can be placed anywhere in the pull request body. The action will se
 
 ## Requirements
 - **GitHub Token**: A GitHub token with permission to fetch repository data such as Issues and Pull Requests.
-- **Python 3.11+**: Ensure you have Python 3.11 installed on your system.
+- **Python 3.11+**: Set up Python 3.11 or newer in your workflow (e.g. with `actions/setup-python`) before calling the action.
+
+The action installs its own dependencies with [uv](https://docs.astral.sh/uv/) into a virtual environment inside the action directory. No other setup is needed, and your workspace is not modified. After the action runs, `uv` is available on `PATH` for the following steps of the job.
 
 ## Inputs
 
@@ -98,150 +99,61 @@ See the default action step definition:
     skip-placeholders: "TBD,ToDo"
 ```
 
-## Running Static Code Analysis
+## Developer Guide
 
-This project uses Pylint tool for static code analysis. Pylint analyses your code without actually running it. It checks for errors, enforces, coding standards, looks for code smells etc.
+### Prerequisites
 
-Pylint displays a global evaluation score for the code, rated out of a maximum score of 10.0. We are aiming to keep our code quality high above the score 9.5.
+- [uv](https://docs.astral.sh/uv/getting-started/installation/) manages Python, the virtual environment and dependencies. CI and the action pin the uv version in their `setup-uv` steps.
+- GNU Make runs the quality gates. On Windows, use Git Bash or WSL.
+- Python 3.11 or newer. uv uses an installed interpreter, or downloads one if none matches.
 
-### Set Up Python Environment
+### Set Up the Environment
+
+From the root of the project, run:
+
 ```shell
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
+make setup
 ```
 
-This command will also install a Pylint tool, since it is listed in the project requirements.
+This creates `.venv` and installs the runtime and development dependencies exactly as pinned in `uv.lock`.
+Run any tool in that environment with `uv run`, for example `uv run pytest tests/utils/test_logging_config.py`.
 
-### Run Pylint
-Run Pylint on all files that are currently tracked by Git in the project.
+Dependencies are declared in `pyproject.toml`: runtime dependencies in `[project].dependencies`, development tools in `[dependency-groups].dev`.
+After changing them, run `uv lock` and commit both `pyproject.toml` and `uv.lock`. Dependabot keeps both files up to date.
+
+### Quality Gates
+
+Every quality gate is a Make target. The `Test` workflow (`.github/workflows/test.yml`) runs the same targets on every pull request and fails on any violation.
+
+| Gate             | Command                                         | Tool                                              |
+|------------------|-------------------------------------------------|---------------------------------------------------|
+| Linter           | `make lint`                                     | Ruff, rules configured in `[tool.ruff.lint]`      |
+| Formatter        | `make format-check` (`make format` to reformat) | Ruff                                              |
+| Security         | `make security`                                 | Ruff `S` rules (flake8-bandit)                    |
+| Complexity       | `make complexity`                               | Ruff `C90` rules (mccabe, maximum complexity 10)  |
+| Dependency audit | `make audit`                                    | `uv audit` against the OSV vulnerability database |
+| Type checker     | `make typecheck`                                | mypy                                              |
+| Unit tests       | `make test`                                     | pytest                                            |
+| Coverage         | `make coverage`                                 | pytest-cov, minimum 80 %                          |
+
+Run all gates before opening a pull request:
+
 ```shell
-pylint $(git ls-files '*.py')
+make check
 ```
 
-To run Pylint on a specific file, follow the pattern `pylint <path_to_file>/<name_of_file>.py`.
+- `make help` lists all targets.
+- `make -k check` continues after a failing gate, so you see every failure in one run.
+- `uv run ruff check --fix .` fixes many lint findings automatically.
+- `uv run pytest --cov=. --cov-report=html tests/` writes an HTML coverage report to `htmlcov/index.html`.
+- `uv audit` is still marked experimental in uv. The `audit` target enables it explicitly with `--preview-features audit-command`.
 
-Example:
-```shell
-pylint ./release_notes_presence_check/release_notes_presence_check_action.py
-``` 
+### Run Action Locally
 
-## Run Black Tool Locally
-This project uses the [Black](https://github.com/psf/black) tool for code formatting.
-Black aims for consistency, generality, readability and reducing git diffs.
-The coding style used can be viewed as a strict subset of PEP 8.
-
-The project root file `pyproject.toml` defines the Black tool configuration.
-In this project we are accepting the line length of 120 characters.
-
-Follow these steps to format your code with Black locally:
-
-### Set Up Python Environment
-From terminal in the root of the project, run the following command:
-
-```shell
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-```
-
-This command will also install a Black tool, since it is listed in the project requirements.
-
-### Run Black
-Run Black on all files that are currently tracked by Git in the project.
-```shell
-black $(git ls-files '*.py')
-```
-
-To run Black on a specific file, follow the pattern `black <path_to_file>/<name_of_file>.py`.
-
-Example:
-```shell
-black ./release_notes_presence_check/release_notes_presence_check_action.py
-``` 
-
-### Expected Output
-This is the console expected output example after running the tool:
-```shell
-All done! ✨ 🍰 ✨
-1 file reformatted.
-```
-
-## Run my[py] Tool Locally
-
-This project uses the [my[py]](https://mypy.readthedocs.io/en/stable/)
-tool which is a static type checker for Python.
-
-> Type checkers help ensure that you’re using variables and functions in your code correctly.
-> With my[py], add type hints (PEP 484) to your Python programs,
-> and my[py] will warn you when you use those types incorrectly.
-my[py] configuration is in `pyproject.toml` file.
-
-Follow these steps to format your code with my[py] locally:
-
-### Run my[py]
-
-Run my[py] on all files in the project.
-```shell
-  mypy .
-```
-
-To run my[py] check on a specific file, follow the pattern `mypy <path_to_file>/<name_of_file>.py --check-untyped-defs`.
-
-Example:
-```shell
-   mypy release_notes_presence_check/release_notes_presence_check.py
-``` 
-
-### Expected Output
-
-This is the console expected output example after running the tool:
-```
-Success: no issues found in 1 source file
-```
-
-## Running Unit Test
-
-Unit tests are written using pytest. To run the tests, use the following command:
-
-```shell
-pytest tests/
-```
-
-This will execute all tests located in the tests directory.
-
-## Code Coverage
-
-Code coverage is collected using pytest-cov coverage tool. To run the tests and collect coverage information, use the following command:
-
-```shell
-pytest --cov=. -v tests/ --cov-fail-under=80
-```
-
-This will execute all tests located in the tests directory and generate a code coverage report.
-
-See the coverage report on the path:
-
-```shell
-open htmlcov/index.html
-```
-
-## Run Action Locally
-Create *.sh file and place it in the project root.
+Create a `*.sh` file in the project root (`run_me.sh` is ignored by git):
 
 ```bash
 #!/bin/bash
-
-# Ensure that Python virtual environment is activated
-if [ ! -d ".venv" ]; then
-  echo "Python virtual environment not found. Creating one..."
-  python3 -m venv .venv
-fi
-
-source .venv/bin/activate
-
-# Install dependencies
-pip install -r requirements.txt
 
 # Check if GITHUB_TOKEN is set
 if [ -z "$GITHUB_TOKEN" ]; then
@@ -258,8 +170,8 @@ export INPUT_TITLE="[Rr]elease notes:"
 export INPUT_SKIP_LABELS="skip-release-notes,another-skip-label"
 export INPUT_SKIP_PLACEHOLDERS="TBD,ToDo"
 
-# Run the main script
-python main.py
+# Run the main script; uv creates .venv from uv.lock on first use
+uv run python main.py
 ```
 
 ## Contribution Guidelines
