@@ -18,14 +18,15 @@
 This module contains the GitHubRepository class that is used to interact with the GitHub API.
 """
 
+import json
 import logging
 import sys
-import requests
+import urllib.error
+import urllib.request
 
 logger = logging.getLogger(__name__)
 
 
-# pylint: disable=too-few-public-methods
 class GitHubRepository:
     """
     A class that represents a GitHub repository and provides methods to interact
@@ -52,9 +53,13 @@ class GitHubRepository:
         @return: A Pull Request object representing the PR.
         """
         pr_url = f"https://api.github.com/repos/{self.owner}/{self.repo}/pulls/{pr_number}"
-        response = requests.get(pr_url, headers=self.headers, timeout=5)
-        if response.status_code != 200:
-            logger.error("Error fetching PR details. Status code: %s", response.status_code)
-            sys.exit(1)
-
-        return response.json()
+        request = urllib.request.Request(pr_url, headers=self.headers)
+        try:
+            with urllib.request.urlopen(request, timeout=5) as response:  # noqa: S310 - fixed https:// URL
+                return json.load(response)
+        except urllib.error.HTTPError as error:
+            logger.error("Error fetching PR details. Status code: %s", error.code)
+        except OSError as error:
+            # Connection failures, DNS errors and timeouts.
+            logger.error("Error fetching PR details: %s", error)
+        sys.exit(1)

@@ -23,12 +23,11 @@ import os
 import re
 
 from release_notes_presence_check.github_repository import GitHubRepository
-from release_notes_presence_check.utils.gh_action import set_action_failed, get_action_input
+from release_notes_presence_check.utils.gh_action import get_action_input, set_action_failed
 
 logger = logging.getLogger(__name__)
 
 
-# pylint: disable=too-few-public-methods
 class ReleaseNotesPresenceCheckAction:
     """
     Class to handle the Release Notes Presence Check action.
@@ -71,7 +70,15 @@ class ReleaseNotesPresenceCheckAction:
                 return True, f"Skipping release notes check because '{label}' label is present."
 
         # check release notes presence in defined location
-        pr_body = pr_data.get("body", "")
+        return self.__check_pr_body(pr_data.get("body", ""))
+
+    def __check_pr_body(self, pr_body: str) -> tuple[bool, str]:
+        """
+        Check that the pull request body contains the release notes title followed by a bullet list.
+
+        @param pr_body: The pull request body.
+        @return: tuple[bool, str] - A tuple containing the status and message.
+        """
         if len(pr_body.strip()) == 0:
             return False, "Error: Pull request description is empty."
 
@@ -134,13 +141,10 @@ class ReleaseNotesPresenceCheckAction:
             logger.error("Failure: GITHUB_REPOSITORY is not set correctly.")
             error_detected = True
 
-        if value.count("/") != 1:
+        # expected format is "owner/repo": exactly one slash and both parts non-empty
+        if value.count("/") != 1 or not all(value.split("/")):
             logger.error("Failure: GITHUB_REPOSITORY is not in the correct format.")
             error_detected = True
-        else:
-            if len(value.split("/")[0]) == 0 or len(value.split("/")[1]) == 0:
-                logger.error("Failure: GITHUB_REPOSITORY is not in the correct format.")
-                error_detected = True
 
         if len(self.location) == 0:
             logger.error("Failure: LOCATION is not set correctly.")

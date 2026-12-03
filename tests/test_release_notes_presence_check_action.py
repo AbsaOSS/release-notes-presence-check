@@ -15,12 +15,13 @@
 #
 import logging
 import os
+
 import pytest
 
 from release_notes_presence_check.release_notes_presence_check_action import ReleaseNotesPresenceCheckAction
 
-
 # input validation
+
 
 def test_validate_inputs_valid(monkeypatch, caplog):
     # Set all required environment variables with valid values
@@ -39,36 +40,36 @@ def test_validate_inputs_valid(monkeypatch, caplog):
     caplog.set_level(logging.ERROR)
 
     # Instantiate the action; should not raise SystemExit if validation passes
-    action = ReleaseNotesPresenceCheckAction()
+    ReleaseNotesPresenceCheckAction()
 
     # There should be no errors or warnings
     assert "Failure" not in caplog.text
 
-@pytest.mark.parametrize("env_name, env_value, error_message", [
-    # GITHUB_TOKEN missing or empty
-    ("INPUT_GITHUB_TOKEN", None, "Failure: GITHUB_TOKEN is not set correctly."),
-    ("INPUT_GITHUB_TOKEN", "", "Failure: GITHUB_TOKEN is not set correctly."),
 
-    # PR_NUMBER missing, empty, or invalid format
-    ("INPUT_PR_NUMBER", None, "Failure: PR_NUMBER is not set correctly."),
-    ("INPUT_PR_NUMBER", "", "Failure: PR_NUMBER is not set correctly."),
-    ("INPUT_PR_NUMBER", "abc", "Failure: PR_NUMBER is not a valid number."),
-
-    # GITHUB_REPOSITORY missing, empty, or invalid format
-    ("INPUT_GITHUB_REPOSITORY", None, "Failure: GITHUB_REPOSITORY is not set correctly."),
-    ("INPUT_GITHUB_REPOSITORY", "", "Failure: GITHUB_REPOSITORY is not set correctly."),
-    ("INPUT_GITHUB_REPOSITORY", "ownerrepo", "Failure: GITHUB_REPOSITORY is not in the correct format."),
-    ("INPUT_GITHUB_REPOSITORY", "owner//repo", "Failure: GITHUB_REPOSITORY is not in the correct format."),
-    ("INPUT_GITHUB_REPOSITORY", "owner/", "Failure: GITHUB_REPOSITORY is not in the correct format."),
-    ( "INPUT_GITHUB_REPOSITORY", "/repo", "Failure: GITHUB_REPOSITORY is not in the correct format."),
-
-    # LOCATION missing, empty, or unsupported value
-    ("INPUT_LOCATION", "", "Failure: LOCATION is not set correctly."),
-    ("INPUT_LOCATION", "header", "Failure: LOCATION is not one of the supported values."),
-
-    # TITLE missing or empty
-    ("INPUT_TITLE", "", "Failure: TITLE is not set correctly."),
-])
+@pytest.mark.parametrize(
+    "env_name, env_value, error_message",
+    [
+        # GITHUB_TOKEN missing or empty
+        ("INPUT_GITHUB_TOKEN", None, "Failure: GITHUB_TOKEN is not set correctly."),
+        ("INPUT_GITHUB_TOKEN", "", "Failure: GITHUB_TOKEN is not set correctly."),
+        # PR_NUMBER missing, empty, or invalid format
+        ("INPUT_PR_NUMBER", None, "Failure: PR_NUMBER is not set correctly."),
+        ("INPUT_PR_NUMBER", "", "Failure: PR_NUMBER is not set correctly."),
+        ("INPUT_PR_NUMBER", "abc", "Failure: PR_NUMBER is not a valid number."),
+        # GITHUB_REPOSITORY missing, empty, or invalid format
+        ("INPUT_GITHUB_REPOSITORY", None, "Failure: GITHUB_REPOSITORY is not set correctly."),
+        ("INPUT_GITHUB_REPOSITORY", "", "Failure: GITHUB_REPOSITORY is not set correctly."),
+        ("INPUT_GITHUB_REPOSITORY", "ownerrepo", "Failure: GITHUB_REPOSITORY is not in the correct format."),
+        ("INPUT_GITHUB_REPOSITORY", "owner//repo", "Failure: GITHUB_REPOSITORY is not in the correct format."),
+        ("INPUT_GITHUB_REPOSITORY", "owner/", "Failure: GITHUB_REPOSITORY is not in the correct format."),
+        ("INPUT_GITHUB_REPOSITORY", "/repo", "Failure: GITHUB_REPOSITORY is not in the correct format."),
+        # LOCATION missing, empty, or unsupported value
+        ("INPUT_LOCATION", "", "Failure: LOCATION is not set correctly."),
+        ("INPUT_LOCATION", "header", "Failure: LOCATION is not one of the supported values."),
+        # TITLE missing or empty
+        ("INPUT_TITLE", "", "Failure: TITLE is not set correctly."),
+    ],
+)
 def test_validate_inputs_invalid(monkeypatch, caplog, env_name, env_value, error_message):
     # Set all required valid environment variables
     env_vars = {
@@ -108,6 +109,7 @@ def test_validate_inputs_invalid(monkeypatch, caplog, env_name, env_value, error
 
 # run
 
+
 def test_run_successful(mocker):
     # Set environment variables
     env_vars = {
@@ -125,21 +127,23 @@ def test_run_successful(mocker):
         os.remove("output.txt")
 
     # Mock sys.exit to prevent the test from exiting
-    mock_exit = mocker.patch("sys.exit")
+    mocker.patch("sys.exit")
 
     # Mock the GitHubRepository class
-    mock_repository_class = mocker.patch("release_notes_presence_check.release_notes_presence_check_action.GitHubRepository")
+    mock_repository_class = mocker.patch(
+        "release_notes_presence_check.release_notes_presence_check_action.GitHubRepository"
+    )
     mock_repository_instance = mock_repository_class.return_value
     mock_repository_instance.get_pr_info.return_value = {
         "body": "Release Notes:\n- This update includes bug fixes and improvements.",
-        "labels": [{"name": "bug"}, {"name": "enhancement"}]
+        "labels": [{"name": "bug"}, {"name": "enhancement"}],
     }
 
     # Run the action
     action = ReleaseNotesPresenceCheckAction()
     status, message = action.run()
 
-    assert True == status
+    assert status is True
     assert "Release Notes detected." == message
 
 
@@ -160,21 +164,23 @@ def test_run_skip_by_label(mocker):
         os.remove("output.txt")
 
     # Mock sys.exit to prevent the test from exiting
-    mock_exit = mocker.patch("sys.exit", side_effect=SystemExit(0))
+    mocker.patch("sys.exit", side_effect=SystemExit(0))
 
     # Mock the GitHubRepository class
-    mock_repository_class = mocker.patch("release_notes_presence_check.release_notes_presence_check_action.GitHubRepository")
+    mock_repository_class = mocker.patch(
+        "release_notes_presence_check.release_notes_presence_check_action.GitHubRepository"
+    )
     mock_repository_instance = mock_repository_class.return_value
     mock_repository_instance.get_pr_info.return_value = {
         "body": "Release Notes:\n- This update includes bug fixes and improvements.",
-        "labels": [{"name": "bug"}, {"name": "enhancement"}, {"name": "skip-release-notes-check"}]
+        "labels": [{"name": "bug"}, {"name": "enhancement"}, {"name": "skip-release-notes-check"}],
     }
 
     # Run the action
     action = ReleaseNotesPresenceCheckAction()
     status, message = action.run()
 
-    assert True == status
+    assert status is True
     assert "Skipping release notes check because 'skip-release-notes-check' label is present." == message
 
 
@@ -195,20 +201,20 @@ def test_run_fail_no_body(mocker):
         os.remove("output.txt")
 
     # Mock sys.exit to prevent the test from exiting
-    mock_exit = mocker.patch("sys.exit", side_effect=SystemExit(1))
+    mocker.patch("sys.exit", side_effect=SystemExit(1))
 
     # Mock the GitHubRepository class
-    mock_repository_class = mocker.patch("release_notes_presence_check.release_notes_presence_check_action.GitHubRepository")
+    mock_repository_class = mocker.patch(
+        "release_notes_presence_check.release_notes_presence_check_action.GitHubRepository"
+    )
     mock_repository_instance = mock_repository_class.return_value
-    mock_repository_instance.get_pr_info.return_value = {
-        "labels": [{"name": "bug"}, {"name": "enhancement"}]
-    }
+    mock_repository_instance.get_pr_info.return_value = {"labels": [{"name": "bug"}, {"name": "enhancement"}]}
 
     # Run the action
     action = ReleaseNotesPresenceCheckAction()
     status, message = action.run()
 
-    assert False == status
+    assert status is False
     assert "Error: Pull request description is empty." == message
 
 
@@ -229,21 +235,23 @@ def test_run_fail_empty_body(mocker):
         os.remove("output.txt")
 
     # Mock sys.exit to prevent the test from exiting
-    mock_exit = mocker.patch("sys.exit", side_effect=SystemExit(1))
+    mocker.patch("sys.exit", side_effect=SystemExit(1))
 
     # Mock the GitHubRepository class
-    mock_repository_class = mocker.patch("release_notes_presence_check.release_notes_presence_check_action.GitHubRepository")
+    mock_repository_class = mocker.patch(
+        "release_notes_presence_check.release_notes_presence_check_action.GitHubRepository"
+    )
     mock_repository_instance = mock_repository_class.return_value
     mock_repository_instance.get_pr_info.return_value = {
         "body": "",
-        "labels": [{"name": "bug"}, {"name": "enhancement"}]
+        "labels": [{"name": "bug"}, {"name": "enhancement"}],
     }
 
     # Run the action
     action = ReleaseNotesPresenceCheckAction()
     status, message = action.run()
 
-    assert False == status
+    assert status is False
     assert "Error: Pull request description is empty." == message
 
 
@@ -264,21 +272,23 @@ def test_run_fail_title_not_found(mocker):
         os.remove("output.txt")
 
     # Mock sys.exit to prevent the test from exiting
-    mock_exit = mocker.patch("sys.exit", side_effect=SystemExit(1))
+    mocker.patch("sys.exit", side_effect=SystemExit(1))
 
     # Mock the GitHubRepository class
-    mock_repository_class = mocker.patch("release_notes_presence_check.release_notes_presence_check_action.GitHubRepository")
+    mock_repository_class = mocker.patch(
+        "release_notes_presence_check.release_notes_presence_check_action.GitHubRepository"
+    )
     mock_repository_instance = mock_repository_class.return_value
     mock_repository_instance.get_pr_info.return_value = {
         "body": "Release Notes:\n- This update includes bug fixes and improvements.",
-        "labels": [{"name": "bug"}, {"name": "enhancement"}]
+        "labels": [{"name": "bug"}, {"name": "enhancement"}],
     }
 
     # Run the action
     action = ReleaseNotesPresenceCheckAction()
     status, message = action.run()
 
-    assert False == status
+    assert status is False
     assert "Error: Release notes title 'Not present:' not found in pull request body." == message
 
 
@@ -299,21 +309,23 @@ def test_run_fail_release_notes_lines_not_found(mocker):
         os.remove("output.txt")
 
     # Mock sys.exit to prevent the test from exiting
-    mock_exit = mocker.patch("sys.exit", side_effect=SystemExit(1))
+    mocker.patch("sys.exit", side_effect=SystemExit(1))
 
     # Mock the GitHubRepository class
-    mock_repository_class = mocker.patch("release_notes_presence_check.release_notes_presence_check_action.GitHubRepository")
+    mock_repository_class = mocker.patch(
+        "release_notes_presence_check.release_notes_presence_check_action.GitHubRepository"
+    )
     mock_repository_instance = mock_repository_class.return_value
     mock_repository_instance.get_pr_info.return_value = {
         "body": "Release Notes:\nThis update includes bug fixes and improvements.",
-        "labels": [{"name": "bug"}, {"name": "enhancement"}]
+        "labels": [{"name": "bug"}, {"name": "enhancement"}],
     }
 
     # Run the action
     action = ReleaseNotesPresenceCheckAction()
     status, message = action.run()
 
-    assert False == status
+    assert status is False
     assert "Error: No bullet list found directly under release notes tag." == message
 
 
@@ -334,21 +346,23 @@ def test_run_fail_no_lines_after_title(mocker):
         os.remove("output.txt")
 
     # Mock sys.exit to prevent the test from exiting
-    mock_exit = mocker.patch("sys.exit", side_effect=SystemExit(1))
+    mocker.patch("sys.exit", side_effect=SystemExit(1))
 
     # Mock the GitHubRepository class
-    mock_repository_class = mocker.patch("release_notes_presence_check.release_notes_presence_check_action.GitHubRepository")
+    mock_repository_class = mocker.patch(
+        "release_notes_presence_check.release_notes_presence_check_action.GitHubRepository"
+    )
     mock_repository_instance = mock_repository_class.return_value
     mock_repository_instance.get_pr_info.return_value = {
         "body": "Release Notes:",
-        "labels": [{"name": "bug"}, {"name": "enhancement"}]
+        "labels": [{"name": "bug"}, {"name": "enhancement"}],
     }
 
     # Run the action
     action = ReleaseNotesPresenceCheckAction()
     status, message = action.run()
 
-    assert False == status
+    assert status is False
     assert "Error: No content found after the release notes tag." == message
 
 
@@ -368,11 +382,13 @@ def test_run_fail_placeholder(mocker):
         os.remove("output.txt")
 
     mocker.patch("sys.exit", side_effect=SystemExit(1))
-    mock_repository_class = mocker.patch("release_notes_presence_check.release_notes_presence_check_action.GitHubRepository")
+    mock_repository_class = mocker.patch(
+        "release_notes_presence_check.release_notes_presence_check_action.GitHubRepository"
+    )
     mock_repository_instance = mock_repository_class.return_value
     mock_repository_instance.get_pr_info.return_value = {
         "body": "Release Notes:\n- To_Do: 1st item\n- TBD: 2nd item",
-        "labels": [{"name": "bug"}]
+        "labels": [{"name": "bug"}],
     }
 
     action = ReleaseNotesPresenceCheckAction()

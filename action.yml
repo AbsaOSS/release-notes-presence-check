@@ -48,7 +48,7 @@ runs:
   using: 'composite'
   steps:
     # setup-python is not called as it is expected that it was done in the workflow that uses this action
-    - name: Install Python dependencies
+    - name: Check Python version
       run: |
         python_version=$(python --version 2>&1 | grep -oP '\d+\.\d+\.\d+')
         minimal_required_version="3.11.0"
@@ -64,14 +64,12 @@ runs:
         else
           echo "Python version meets the minimum requirement of $minimal_required_version"
         fi
-        
-        python -m venv .venv
-        source .venv/bin/activate
-        pip install -r ${{ github.action_path }}/requirements.txt
       shell: bash
 
-    - name: Call version tag check logic
-      id: version-tag-check
+    # The action uses only the Python standard library, so it runs on the interpreter checked above with nothing
+    # to install: no venv, no download, and the caller's PATH stays untouched.
+    - name: Call release notes presence check logic
+      id: release-notes-presence-check
       env:
         INPUT_GITHUB_TOKEN: ${{ env.GITHUB_TOKEN }}
         INPUT_PR_NUMBER: ${{ inputs.pr-number }}
@@ -80,7 +78,5 @@ runs:
         INPUT_TITLE: ${{ inputs.title }}
         INPUT_SKIP_LABELS: ${{ inputs.skip-labels }}
         INPUT_SKIP_PLACEHOLDERS: ${{ inputs.skip-placeholders }}
-      run: |
-        source .venv/bin/activate
-        python ${{ github.action_path }}/main.py
+      run: python "$GITHUB_ACTION_PATH/main.py"
       shell: bash
