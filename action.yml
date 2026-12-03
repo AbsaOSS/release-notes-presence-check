@@ -66,30 +66,27 @@ runs:
         fi
       shell: bash
 
-    - name: Set up uv
-      uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
-      with:
-        # Bumped manually (Dependabot does not update it); keep in sync with .github/workflows/test.yml.
-        version: '0.13.9'
-        require-checksums: 'true'
-        working-directory: ${{ github.action_path }}
-        enable-cache: 'false'
-        add-problem-matchers: 'false'
-
-    # Installs only the runtime dependencies from uv.lock into a virtual environment
-    # inside the action directory, using the Python interpreter checked above.
+    # pip fetches the hash-pinned uv from uv-bootstrap.txt into a temporary directory, so the caller's PATH
+    # stays untouched and no third-party action runs in the caller's job. uv then installs only the runtime
+    # dependencies pinned in uv.lock into a venv inside the action directory, using the Python interpreter
+    # checked above.
     - name: Install Python dependencies
       env:
         UV_PROJECT_ENVIRONMENT: ${{ github.action_path }}/.venv
         UV_PYTHON_DOWNLOADS: never
       run: |
-        uv sync --frozen --no-dev --project "$GITHUB_ACTION_PATH" --python "$(python -c 'import sys; print(sys.executable)')"
+        python_bin=$(python -c 'import sys; print(sys.executable)')
+        uv_dir=$(mktemp -d "${RUNNER_TEMP:-/tmp}/release-notes-presence-check-uv.XXXXXX")
+
+        python -m pip install --disable-pip-version-check --require-hashes --no-deps --only-binary=:all: \
+          --target "$uv_dir" -r "$GITHUB_ACTION_PATH/uv-bootstrap.txt"
+
+        "$uv_dir/bin/uv" sync --frozen --no-dev --project "$GITHUB_ACTION_PATH" --python "$python_bin"
       shell: bash
 
     - name: Call release notes presence check logic
       id: release-notes-presence-check
       env:
-        UV_PROJECT_ENVIRONMENT: ${{ github.action_path }}/.venv
         INPUT_GITHUB_TOKEN: ${{ env.GITHUB_TOKEN }}
         INPUT_PR_NUMBER: ${{ inputs.pr-number }}
         INPUT_GITHUB_REPOSITORY: ${{ inputs.github-repository }}
@@ -98,5 +95,6 @@ runs:
         INPUT_SKIP_LABELS: ${{ inputs.skip-labels }}
         INPUT_SKIP_PLACEHOLDERS: ${{ inputs.skip-placeholders }}
       run: |
-        uv run --no-sync --project "$GITHUB_ACTION_PATH" python "$GITHUB_ACTION_PATH/main.py"
+        source "$GITHUB_ACTION_PATH/.venv/bin/activate"
+        python "$GITHUB_ACTION_PATH/main.py"
       shell: bash

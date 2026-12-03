@@ -27,7 +27,7 @@ permissions:
 jobs:
   quality-gates:
     name: Quality Gates
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
 
     env:
       # Fail when uv.lock is out of date with pyproject.toml instead of updating it.
@@ -42,48 +42,22 @@ jobs:
       - name: Set up uv and Python
         uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
-          # Bumped manually (Dependabot does not update it); keep in sync with action.yml.
+          # Bumped manually (Dependabot does not update it); keep in sync with uv-bootstrap.txt.
           version: '0.13.9'
           require-checksums: 'true'
           python-version: '3.11'
           enable-cache: 'true'
 
       - name: Install dependencies
-        id: setup
         run: make setup
 
-      # Every gate runs even when an earlier one fails, so a single run reports all violations.
-      - name: Lint (Ruff)
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: make lint
-
-      - name: Format check (Ruff)
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: make format-check
-
-      - name: Security (Ruff flake8-bandit)
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: make security
-
-      - name: Complexity (Ruff mccabe)
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: make complexity
-
-      - name: Dependency audit (uv audit)
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: make audit
-
-      - name: Type check (mypy)
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: make typecheck
-
-      - name: Unit tests with coverage (pytest)
-        if: ${{ !cancelled() && steps.setup.outcome == 'success' }}
-        run: make coverage
+      # The Makefile lists the gates; -k runs every gate even when one fails, so one run reports all violations.
+      - name: Quality gates
+        run: make -k check
 
   action-smoke-test:
     name: Action Smoke Test
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     permissions:
       contents: read
       pull-requests: read
@@ -99,6 +73,9 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Remember the caller's PATH
+        run: echo "PATH_BEFORE=$PATH" >> "$GITHUB_ENV"
+
       # Runs the composite action from this pull request, the same way consumers call it,
       # against merged PR #35, whose description contains valid release notes.
       - name: Run action from this pull request
@@ -110,3 +87,6 @@ jobs:
           pr-number: 35
           title: '## [Rr]elease [Nn]otes'
           skip-placeholders: 'TBD'
+
+      - name: Check that the action left the caller's PATH unchanged
+        run: test "$PATH" = "$PATH_BEFORE" || { echo "::error::the action changed PATH"; exit 1; }

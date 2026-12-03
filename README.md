@@ -38,7 +38,7 @@ This section can be placed anywhere in the pull request body. The action will se
 - **GitHub Token**: A GitHub token with permission to fetch repository data such as Issues and Pull Requests.
 - **Python 3.11+**: Set up Python 3.11 or newer in your workflow (e.g. with `actions/setup-python`) before calling the action.
 
-The action installs its own dependencies with [uv](https://docs.astral.sh/uv/) into a virtual environment inside the action directory. No other setup is needed, and your workspace is not modified. After the action runs, `uv` is available on `PATH` for the following steps of the job.
+The action installs its own dependencies with [uv](https://docs.astral.sh/uv/) into a virtual environment inside the action directory. No other setup is needed: your workspace, interpreter and `PATH` are not modified.
 
 ## Inputs
 
@@ -103,7 +103,7 @@ See the default action step definition:
 
 ### Prerequisites
 
-- [uv](https://docs.astral.sh/uv/getting-started/installation/) manages Python, the virtual environment and dependencies. CI and the action pin the uv version in their `setup-uv` steps.
+- [uv](https://docs.astral.sh/uv/getting-started/installation/) manages Python, the virtual environment and dependencies. CI pins the uv version in its `setup-uv` step; the action pins the same version, hash-checked, in `uv-bootstrap.txt`.
 - GNU Make runs the quality gates. On Windows, use Git Bash or WSL.
 - Python 3.11 or newer. uv uses an installed interpreter, or downloads one if none matches.
 

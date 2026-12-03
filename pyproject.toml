@@ -1,7 +1,6 @@
 [project]
 name = "release-notes-presence-check"
-# Required by the [project] table only. Releases are versioned by git tags (vX.Y.Z).
-version = "0.0.0"
+version = "0.5.0"
 description = "A GitHub Action for validating the presence of release notes in pull requests."
 readme = "README.md"
 license = "Apache-2.0"
@@ -60,7 +59,7 @@ ignore = [
 max-complexity = 10
 
 [tool.ruff.lint.pylint]
-# Limits carried over from the former .pylintrc [DESIGN] section.
+# Size limits per function; raise one only with a reason in the pull request.
 max-args = 10
 max-branches = 12
 max-returns = 6
