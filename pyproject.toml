@@ -5,8 +5,6 @@ description = "A GitHub Action for validating the presence of release notes in p
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.11"
-# Keep empty: the action runs on the caller's interpreter, so a runtime dependency would have to be installed
-# in every workflow that calls it.
 dependencies = []
 
 [dependency-groups]
