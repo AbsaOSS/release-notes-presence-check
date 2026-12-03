@@ -44,10 +44,16 @@ jobs:
           check-issue-reference: "true"
           issue-reference-require-keyword: "true"
 
+          # The prefixes of CONTRIBUTING.md § Branch Naming; the action's default pattern has no `fix`.
           check-branch-name: "true"
+          branch-pattern: "^(feature|fix|docs|chore)/[a-zA-Z0-9._/-]+$"
           branch-require-ticket: "true"
 
           check-target-branch: "true"
           allowed-target-branches: "main,master,support/*,release/*"
 
           check-release-notes: "false"
+
+          # The summary comment needs pull-requests: write, which this workflow does not grant;
+          # the job log and the failed check carry the same summary.
+          comment-on-failure: "false"

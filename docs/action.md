@@ -27,10 +27,10 @@ Read before: [README](../README.md) · Next: [Developer guide](../DEVELOPER.md)
 
 ## What passes
 
-A pull request passes when its description has the title, then a bullet list:
+A pull request passes when its description has the title, then a bullet list; with the default `title`:
 
 ```markdown
-## Release Notes
+Release Notes:
 - Fails a pull request whose first bullet is a placeholder.
 - Accepts `+` and `*` bullets too.
 ```
@@ -72,5 +72,8 @@ The action sets no output. A failed check fails the step, with the reason in the
 | `Failure: PR_NUMBER is not a valid number.` | `pr-number` is not a number |
 | `Failure: GITHUB_REPOSITORY is not in the correct format.` | `github-repository` is not `owner/repo` |
 | `Failure: LOCATION is not one of the supported values.` | `location` is not `body` |
+| `Error fetching PR details. Status code: <code>` | GitHub refused the request: `401`, the token is invalid; `403` or `404`, the token cannot read the pull request, or `pr-number` or `github-repository` is wrong |
+| `Error fetching PR details: <reason>` | the GitHub API did not answer: no connection, a DNS error or the 5-second timeout |
+| a Python `re.error` traceback | `title` is not a valid regular expression |
 
 A `Failure:` line stops the step before it reads the pull request.

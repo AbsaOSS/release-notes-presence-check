@@ -22,8 +22,8 @@ body:
       label: What Must Work
       description: A concrete example - the input or situation, and what must come out or happen.
       placeholder: |
-        A workflow runs the action with `fail-on-violation: true` on a repository with one misnamed file.
-        The step fails and its log names that file.
+        A workflow runs the action with `skip-placeholders: "TBD"` on a pull request whose first bullet is `- TBD`.
+        The step fails and its log names the placeholder it found.
     validations:
       required: true
 

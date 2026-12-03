@@ -14,7 +14,7 @@
 # limitations under the License.
 #
 
-# It delegates to the aquasec-night-scan.yml reusable workflow in the organizational-workflows repo.
+# It delegates to the aquasec-scan.yml reusable workflow in the organizational-workflows repo.
 
 name: Aquasec Night Scan
 

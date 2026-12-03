@@ -82,9 +82,9 @@ The PR body has these sections, as the [PR template](.github/pull_request_templa
 - **Release Notes**: one bullet per user-facing change, each on one line.
 - **Related**: the issue with a closing keyword, such as `Closes #123` or `Fixes #123`.
 
-`PR Requirements` checks the sections and the closing keyword. `check-release-notes` fails while a release-notes
-bullet still starts with the template's `TBD`. The label `no RN` skips the release notes, for a change users never
-see.
+`PR Requirements` checks the sections and the closing keyword. `check-release-notes` fails while the first
+release-notes bullet still starts with the template's `TBD`; it does not check later bullets. The label `no RN`
+skips the release notes, for a change users never see.
 
 ## Target Branches
 

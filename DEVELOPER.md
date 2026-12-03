@@ -86,7 +86,7 @@ uv run python main.py
 |---|---|---|
 | `test.yml` | every pull request | `Quality Gates`: `make -k qa` on Python 3.11; `Action Smoke Test`: the action through `uses: ./`; then `QA Gate` over both |
 | `check-pr-requirements.yml` | every pull request but Dependabot's | `PR Requirements`: the rules of [CONTRIBUTING.md](CONTRIBUTING.md) |
-| `check_pr_release_notes.yml` | pull requests to `master` | `check-release-notes`: release notes present and no `TBD` placeholder |
+| `check_pr_release_notes.yml` | pull requests to `master` | `check-release-notes`: release notes present and the first bullet not the `TBD` placeholder |
 | `link-check.yml` | pushes to `master`, pull requests | lychee over the changed Markdown files: links and anchors |
 | `release_draft.yml` | manual, from `master` | the tag, the release notes and a draft release ([Release](#release)) |
 | `dependabot.yml` | Dependabot's pull requests | approval and auto-merge |
