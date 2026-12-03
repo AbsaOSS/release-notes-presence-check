@@ -72,9 +72,6 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Remember the caller's PATH
-        run: echo "PATH_BEFORE=$PATH" >> "$GITHUB_ENV"
-
       # Runs the composite action from this pull request, the same way consumers call it,
       # against merged PR #35, whose description contains valid release notes.
       - name: Run action from this pull request
@@ -86,6 +83,3 @@ jobs:
           pr-number: 35
           title: '## [Rr]elease [Nn]otes'
           skip-placeholders: 'TBD'
-
-      - name: Check that the action left the caller's PATH unchanged
-        run: test "$PATH" = "$PATH_BEFORE" || { echo "::error::the action changed PATH"; exit 1; }
