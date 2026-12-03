@@ -5,9 +5,9 @@ description = "A GitHub Action for validating the presence of release notes in p
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.11"
-dependencies = [
-    "requests==2.34.2",
-]
+# Keep empty: the action runs on the caller's interpreter, so a runtime dependency would have to be installed
+# in every workflow that calls it.
+dependencies = []
 
 [dependency-groups]
 dev = [
@@ -16,7 +16,6 @@ dev = [
     "pytest-cov==7.1.0",
     "pytest-mock==3.17.0",
     "ruff==0.17.6",
-    "types-requests==2.33.0.20261030",
 ]
 
 [tool.uv]
@@ -66,7 +65,7 @@ max-returns = 6
 max-statements = 50
 
 [tool.coverage.run]
-omit = ["tests/*", "main.py", "release_notes_presence_check/github_repository.py"]
+omit = ["tests/*", "main.py"]
 
 [tool.mypy]
 check_untyped_defs = true

@@ -38,7 +38,7 @@ This section can be placed anywhere in the pull request body. The action will se
 - **GitHub Token**: A GitHub token with permission to fetch repository data such as Issues and Pull Requests.
 - **Python 3.11+**: Set up Python 3.11 or newer in your workflow (e.g. with `actions/setup-python`) before calling the action.
 
-The action installs its own dependencies with [uv](https://docs.astral.sh/uv/) into a virtual environment inside the action directory. No other setup is needed: your workspace, interpreter and `PATH` are not modified.
+The action uses only the Python standard library, so it installs nothing. No other setup is needed: your workspace, interpreter and `PATH` are not modified.
 
 ## Inputs
 
@@ -103,7 +103,7 @@ See the default action step definition:
 
 ### Prerequisites
 
-- [uv](https://docs.astral.sh/uv/getting-started/installation/) manages Python, the virtual environment and dependencies. CI pins the uv version in its `setup-uv` step; the action pins the same version, hash-checked, in `uv-bootstrap.txt`.
+- [uv](https://docs.astral.sh/uv/getting-started/installation/) manages Python, the virtual environment and dependencies. CI pins the uv version in its `setup-uv` step; the action itself does not use uv.
 - GNU Make runs the quality gates. On Windows, use Git Bash or WSL.
 - Python 3.11 or newer. uv uses an installed interpreter, or downloads one if none matches.
 
@@ -115,10 +115,11 @@ From the root of the project, run:
 make setup
 ```
 
-This creates `.venv` and installs the runtime and development dependencies exactly as pinned in `uv.lock`.
+This creates `.venv` and installs the development dependencies exactly as pinned in `uv.lock`.
 Run any tool in that environment with `uv run`, for example `uv run pytest tests/utils/test_logging_config.py`.
 
-Dependencies are declared in `pyproject.toml`: runtime dependencies in `[project].dependencies`, development tools in `[dependency-groups].dev`.
+Development tools are declared in `[dependency-groups].dev` in `pyproject.toml`.
+Keep `[project].dependencies` empty: the action runs on the caller's Python interpreter, so any runtime dependency would have to be installed in every workflow that calls it. Use the standard library instead.
 After changing them, run `uv lock` and commit both `pyproject.toml` and `uv.lock`. Dependabot keeps both files up to date.
 
 ### Quality Gates
