@@ -20,12 +20,12 @@
 
 .DEFAULT_GOAL := help
 
-.PHONY: help setup lint format format-check security complexity audit typecheck test coverage check
+.PHONY: help setup lint format format-check security complexity audit typecheck test coverage qa
 
 help: ## List available targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "  %-14s %s\n", $$1, $$2}'
 
-setup: ## Create .venv with runtime and dev dependencies from uv.lock
+setup: ## Create .venv with the dev dependencies from uv.lock
 	uv sync
 
 lint: ## Lint with Ruff (all rules configured in pyproject.toml)
@@ -55,4 +55,4 @@ test: ## Run unit tests
 coverage: ## Run unit tests with coverage (minimum 80 %)
 	uv run pytest --cov=. -v tests/ --cov-fail-under=80
 
-check: lint format-check security complexity audit typecheck coverage ## Run all quality gates enforced in CI
+qa: lint format-check security complexity audit typecheck coverage ## Run all quality gates enforced in CI

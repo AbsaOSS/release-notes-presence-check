@@ -1,0 +1,76 @@
+# Action reference
+
+## Purpose
+
+This page is the action's full reference: what the runner needs, what passes, every input, the output and the errors.
+
+Read before: [README](../README.md) · Next: [Developer guide](../DEVELOPER.md)
+
+## Contents
+
+- [Prerequisites](#prerequisites)
+- [What passes](#what-passes)
+- [Inputs](#inputs)
+- [Outputs](#outputs)
+- [Errors](#errors)
+
+## Prerequisites
+
+- Python 3.11 or later is on `PATH` as `python`; the caller prepares it with `actions/setup-python`
+  - Below 3.11 the step fails before it reads the pull request.
+- The step's environment has `GITHUB_TOKEN`: a token that can read the repository's pull requests
+  - `secrets.GITHUB_TOKEN` with `pull-requests: read` is enough.
+- The action uses only the Python standard library, so it installs nothing
+  - It never changes the caller's workspace, interpreter or `PATH`.
+  - How it runs: [Action runtime](../DEVELOPER.md#action-runtime).
+- It runs on Linux runners: its steps use bash and GNU `grep -P`
+
+## What passes
+
+A pull request passes when its description has the title, then a bullet list:
+
+```markdown
+## Release Notes
+- Fails a pull request whose first bullet is a placeholder.
+- Accepts `+` and `*` bullets too.
+```
+
+- The title is any line that the `title` regular expression matches; Markdown around it does not matter.
+- The first non-empty line after the title starts with `-`, `+` or `*`.
+- The first word of the first bullet is not a `skip-placeholders` token: with `TBD`, `- TBD: describe it` fails.
+- A pull request that carries a `skip-labels` label passes without a check.
+
+## Inputs
+
+| Input | Required | Default | Meaning |
+|---|---|---|---|
+| `pr-number` | yes | | the number of the pull request to check, such as `${{ github.event.number }}` |
+| `github-repository` | yes | | the repository that holds the pull request, as `owner/repo` |
+| `location` | no | `body` | where the release notes are; `body`, the description, is the only value |
+| `title` | no | `[Rr]elease [Nn]otes:` | a Python regular expression that finds the title line |
+| `skip-labels` | no | empty | comma-separated labels; a pull request with one of them passes unchecked |
+| `skip-placeholders` | no | empty | comma-separated tokens; the check fails when the first bullet's first word is one |
+
+- Both lists ignore spaces around a comma: `no RN, pr:no-release-notes` names two labels.
+  - `v0.4.0` strips `skip-placeholders` only; there, write `skip-labels` with no space after a comma.
+- The default `title` needs a colon; for a template heading `## Release Notes`, set `title: "## [Rr]elease [Nn]otes"`.
+
+## Outputs
+
+The action sets no output. A failed check fails the step, with the reason in the log and as the step's error.
+
+## Errors
+
+| Message | Cause |
+|---|---|
+| `Error: Pull request description is empty.` | the description is empty |
+| `Error: Release notes title '<title>' not found in pull request body.` | no line matches `title` |
+| `Error: No content found after the release notes tag.` | the title is the description's last non-empty line |
+| `Error: No bullet list found directly under release notes tag.` | the first non-empty line after the title is no bullet |
+| `Error: Placeholder release notes found. Replace template values.` | the first bullet starts with a `skip-placeholders` token |
+| `Failure: <INPUT> is not set correctly.` | `GITHUB_TOKEN`, `pr-number`, `github-repository`, `location` or `title` is empty |
+| `Failure: PR_NUMBER is not a valid number.` | `pr-number` is not a number |
+| `Failure: GITHUB_REPOSITORY is not in the correct format.` | `github-repository` is not `owner/repo` |
+| `Failure: LOCATION is not one of the supported values.` | `location` is not `body` |
+
+A `Failure:` line stops the step before it reads the pull request.

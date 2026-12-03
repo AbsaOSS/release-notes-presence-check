@@ -52,7 +52,7 @@ jobs:
 
       # The Makefile lists the gates; -k runs every gate even when one fails, so one run reports all violations.
       - name: Quality gates
-        run: make -k check
+        run: make -k qa
 
   action-smoke-test:
     name: Action Smoke Test
@@ -83,3 +83,17 @@ jobs:
           pr-number: 35
           title: '## [Rr]elease [Nn]otes'
           skip-placeholders: 'TBD'
+
+  # The one check the master ruleset requires: it always runs, passes over a skipped job and fails on a
+  # failed or cancelled one, so every pull request reports it.
+  qa-gate:
+    name: QA Gate
+    needs: [ quality-gates, action-smoke-test ]
+    if: always()
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Fail if any required job failed or was cancelled
+        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: |
+          echo "::error::a required job failed or was cancelled."
+          exit 1

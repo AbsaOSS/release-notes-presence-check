@@ -15,7 +15,7 @@
 #
 
 """
-This module contains the main script for the Version Tag Check GH Action.
+This module contains the main script for the Release Notes Presence Check GH Action.
 """
 
 import logging
