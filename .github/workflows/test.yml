@@ -84,7 +84,7 @@ jobs:
           title: '## [Rr]elease [Nn]otes'
           skip-placeholders: 'TBD'
 
-  # The one check the master ruleset requires: it always runs, passes over a skipped job and fails on a
+  # The one test check the master ruleset requires: it always runs, passes over a skipped job and fails on a
   # failed or cancelled one, so every pull request reports it.
   qa-gate:
     name: QA Gate

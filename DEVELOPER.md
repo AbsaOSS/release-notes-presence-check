@@ -97,8 +97,9 @@ uv run python main.py
 - The `master` ruleset requires `QA Gate`, `PR Requirements` and `check-release-notes`.
   - Dependabot's skip of `PR Requirements` reports success, so its pull requests still merge.
 - Every `uses:` is pinned to a full commit SHA, with the version in a trailing comment.
-- Every job runs on `ubuntu-26.04`, not `ubuntu-latest`.
+- Every `runs-on` in this repository is `ubuntu-26.04`, not `ubuntu-latest`.
   - Why: a new runner image then arrives as a reviewed pull request, not unannounced.
+  - The Aqua scan is the exception: the organization's reusable workflow runs it on `ubuntu-latest`.
 - The PR rules live in `CONTRIBUTING.md`, `.github/pull_request_template.md` and the two PR workflows: change them
   together.
 
@@ -128,8 +129,8 @@ uv run python main.py
   - Why: callers pin the tag, so it must name a reviewed commit.
 - The tag is pushed when the workflow runs, not when the draft is published.
   - Why: deleting a draft leaves its tag; a wrong release is followed by the next patch, never by a moved tag.
-- Each merged pull request gives the bullets under its `## Release Notes` heading, one line each: a bullet wrapped
-  over two lines is cut after the first.
+- Each merged pull request gives the bullet lines right under its `## Release Notes` heading.
+- The first non-empty line that is no bullet ends them: a wrapped bullet loses its rest, and all later bullets.
 - An issue or pull request labelled `no RN`, `duplicate`, `invalid` or `wontfix` gives nothing.
 - The chapters follow the labels the issue forms set; `operative`, `spike` and `pointer` work is hidden.
 

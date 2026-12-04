@@ -24,7 +24,7 @@ on:
       from-tag-name:
         description: >-
           Name of the git tag from which to detect changes from.
-          Default value: latest tag. Syntax: "v[0-9]+.[0-9]+.[0-9]+".
+          Default value: the highest version among published releases. Syntax: "v[0-9]+.[0-9]+.[0-9]+".
         required: false
 
 permissions:

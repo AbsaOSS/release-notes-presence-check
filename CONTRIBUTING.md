@@ -34,7 +34,7 @@ Read before: [README](README.md) · Next: [Developer guide](DEVELOPER.md)
 
 1. Pick an issue no one else works on, or file one first.
 2. Fork the repository, or create a branch if you can push to it ([Branch Naming](#branch-naming)).
-3. Write the code with its tests, and update the pages the change makes wrong.
+3. Write the code with its tests, and update the pages the change makes wrong. Sign every commit.
 4. Run `make qa` ([Gates](DEVELOPER.md#gates)); CI runs the same gates.
 5. Open a pull request ([PR Naming](#pr-naming), [PR Description](#pr-description), [Target Branches](#target-branches)).
 
@@ -92,9 +92,11 @@ A PR targets `main`, `master`, `support/*` or `release/*`. The `PR Requirements`
 
 ## Review
 
-- A GitHub Copilot review comes first; the owner reviews after it.
-- The owner checks each acceptance criterion against the code or page that delivers it, not against a test's name.
+- A code owner reviews and approves every pull request ([CODEOWNERS](.github/CODEOWNERS)).
+- A GitHub Copilot review is optional; request it by hand.
+- The code owner checks each acceptance criterion against the code or page that delivers it, not against a test's name.
 - The `master` ruleset makes the checks of this page, and the gates, required for a merge.
+- It also requires signed commits, drops an approval after a new push, and allows only squash merges.
 
 ## Community and Communication
 

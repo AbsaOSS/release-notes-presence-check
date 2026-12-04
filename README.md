@@ -4,8 +4,8 @@
 
 ## Purpose
 
-A GitHub Action that fails a pull request whose description has no release notes, or only the template's
-placeholders. It runs on every pull request, so each merged change brings its own release-notes lines.
+A GitHub Action that fails a pull request without release notes, or with a placeholder as its first bullet.
+It runs on every pull request, so each merged change brings its own release-notes lines.
 
 ## Contents
 
@@ -24,7 +24,7 @@ placeholders. It runs on every pull request, so each merged change brings its ow
 - Requires a bullet list right under that title → [What passes](docs/action.md#what-passes)
 - Fails while the first bullet is still a template placeholder, such as `TBD` → [What passes](docs/action.md#what-passes)
 - Skips a pull request that carries a skip label, such as `no RN` → [Inputs](docs/action.md#inputs)
-- Pairs with [generate-release-notes](https://github.com/AbsaOSS/generate-release-notes), which collects the checked bullets into a draft release
+- Pairs with [generate-release-notes](https://github.com/AbsaOSS/generate-release-notes), which turns merged pull requests' bullets into release-notes text
 
 ## Usage
 
@@ -64,7 +64,7 @@ Every input at a glance; required flags, defaults and formats are in the [action
 - `location`: where the release notes are; `body` only
 - `title`: the regular expression that finds the release-notes title
 - `skip-labels`: labels that skip the check
-- `skip-placeholders`: tokens that fail the check when the first bullet starts with one
+- `skip-placeholders`: tokens that fail the check when the first bullet's first word is one
 
 The action sets no output: it passes or fails the step ([Outputs](docs/action.md#outputs)).
 
@@ -73,7 +73,7 @@ The action sets no output: it passes or fails the step ([Outputs](docs/action.md
 | I want to… | Read |
 |---|---|
 | set every input, know what passes and read an error | [Action reference](docs/action.md) |
-| turn the checked bullets into release notes | [generate-release-notes](https://github.com/AbsaOSS/generate-release-notes) |
+| turn merged pull requests' bullets into release notes | [generate-release-notes](https://github.com/AbsaOSS/generate-release-notes) |
 | set up the repository, run the gates, cut a release | [Developer guide](DEVELOPER.md) |
 | contribute a change | [Contributing](CONTRIBUTING.md) |
 

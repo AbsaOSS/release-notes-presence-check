@@ -23,7 +23,7 @@ body:
       description: A concrete example - the input or situation, and what must come out or happen.
       placeholder: |
         A workflow runs the action with `skip-placeholders: "TBD"` on a pull request whose first bullet is `- TBD`.
-        The step fails and its log names the placeholder it found.
+        The step fails with `Error: Placeholder release notes found. Replace template values.`
     validations:
       required: true
 
