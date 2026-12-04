@@ -44,7 +44,7 @@ step.
 | `make complexity` | Ruff `C90` rules (mccabe) | complexity at most 10 |
 | `make audit` | `uv audit` against the OSV database | no known vulnerability |
 | `make typecheck` | mypy | clean |
-| `make test` | pytest over `tests/`, the page checks in `tests/docs/` included | pass |
+| `make test` | pytest over `tests/` | pass |
 | `make coverage` | pytest with coverage | at least 80 % |
 
 - `make help` lists every target; `make -k qa` reports every failing gate in one run.
@@ -57,10 +57,10 @@ Run the action's script against a real pull request, with a token that can read 
 
 ```shell
 export INPUT_GITHUB_TOKEN="$GITHUB_TOKEN"
-export INPUT_PR_NUMBER=109
-export INPUT_GITHUB_REPOSITORY="AbsaOSS/generate-release-notes"
+export INPUT_PR_NUMBER=35
+export INPUT_GITHUB_REPOSITORY="AbsaOSS/release-notes-presence-check"
 export INPUT_LOCATION="body"
-export INPUT_TITLE="[Rr]elease [Nn]otes:"
+export INPUT_TITLE="## [Rr]elease [Nn]otes"
 export INPUT_SKIP_LABELS="no RN"
 export INPUT_SKIP_PLACEHOLDERS="TBD"
 uv run python main.py
@@ -179,7 +179,6 @@ section is their only copy; they follow the
 
 | Check | Where |
 |---|---|
-| Purpose, then Contents listing every other chapter; relative links and anchors resolve; `README.md` reaches every page; no page links a stub; `docs/action.md` and `README.md` list exactly the inputs and outputs of `action.yml` | `tests/docs/test_page_structure.py`, in `make test` and `make coverage` |
-| external links and their anchors resolve | `.github/workflows/link-check.yml` |
+| links and their anchors resolve, in the changed Markdown files | `.github/workflows/link-check.yml` |
 
 To add a page: put it under `docs/`, give it Purpose and Contents, and link it from `README.md` § Where next.

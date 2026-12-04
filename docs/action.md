@@ -22,6 +22,7 @@ Read before: [README](../README.md) · Next: [Developer guide](../DEVELOPER.md)
   - `secrets.GITHUB_TOKEN` with `pull-requests: read` is enough.
 - The action uses only the Python standard library, so it installs nothing
   - It never changes the caller's workspace, interpreter or `PATH`.
+  - `v0.4.0` differs: it creates `.venv` in the caller's workspace and installs its dependencies there with `pip`.
   - How it runs: [Action runtime](../DEVELOPER.md#action-runtime).
 - It runs on Linux runners: its steps use bash and GNU `grep -P`
 
