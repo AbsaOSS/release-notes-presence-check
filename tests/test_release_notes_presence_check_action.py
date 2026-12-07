@@ -395,3 +395,40 @@ def test_run_fail_placeholder(mocker):
     status, message = action.run()
     assert status is False
     assert "Placeholder release notes found" in message
+
+
+def test_run_skip_by_label_with_space_after_comma(mocker):
+    # Set environment variables
+    env_vars = {
+        "INPUT_GITHUB_TOKEN": "fake_token",
+        "INPUT_PR_NUMBER": "109",
+        "INPUT_GITHUB_REPOSITORY": "owner/repo",
+        "INPUT_LOCATION": "body",
+        "INPUT_TITLE": "[Rr]elease [Nn]otes:",
+        "INPUT_SKIP_LABELS": "no RN, skip-rn",
+        "INPUT_FAILS_ON_ERROR": "true",
+    }
+    # Update os.environ with the test environment variables
+    os.environ.update(env_vars)
+    if os.path.exists("output.txt"):
+        os.remove("output.txt")
+
+    # Mock sys.exit to prevent the test from exiting
+    mocker.patch("sys.exit", side_effect=SystemExit(0))
+
+    # Mock the GitHubRepository class
+    mock_repository_class = mocker.patch(
+        "release_notes_presence_check.release_notes_presence_check_action.GitHubRepository"
+    )
+    mock_repository_instance = mock_repository_class.return_value
+    mock_repository_instance.get_pr_info.return_value = {
+        "body": "Release Notes:\n- This update includes bug fixes and improvements.",
+        "labels": [{"name": "skip-rn"}],
+    }
+
+    # Run the action
+    action = ReleaseNotesPresenceCheckAction()
+    status, message = action.run()
+
+    assert status is True
+    assert "Skipping release notes check because 'skip-rn' label is present." == message
