@@ -112,7 +112,7 @@ class ReleaseNotesPresenceCheckAction:
             return False, "Error: No bullet list found directly under release notes tag."
 
         # Check for placeholder values in the first bullet point (single regex pass)
-        bullet_match = re.match(r"^\s*\[-+\*\]\s*([A-Za-z0-9_]+)", text_below_release_notes[0])
+        bullet_match = re.match(r"^\s*[-+*]\s*([A-Za-z0-9_]+)", text_below_release_notes[0])
         if bullet_match and bullet_match.group(1) in self.skip_placeholders:
             return False, "Error: Placeholder release notes found. Replace template values."
 
