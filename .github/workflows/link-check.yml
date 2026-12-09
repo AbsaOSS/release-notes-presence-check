@@ -122,6 +122,8 @@ jobs:
             --remap 'https://github\.com/([^/]+)/([^/]+)/blob/([^/]+)/(.*\.md)(#.*)? https://raw.githubusercontent.com/$1/$2/$3/$4$5'
             --files-from changed-markdown-files.txt
           fail: true
+          # A changed page may hold no links, such as .github/pull_request_template.md; that is no failure.
+          failIfEmpty: false
         env:
           GITHUB_TOKEN: ${{ github.token }}
 

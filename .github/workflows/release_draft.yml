@@ -54,7 +54,50 @@ jobs:
         with:
           python-version: '3.14'
 
+      # The tag is pushed before the release notes are built, so a run that fails after it leaves the tag
+      # and no draft. A re-run on the same commit resumes from that tag; it never moves one.
+      - name: Look for the tag of an earlier run
+        id: existing-tag
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          TAG_NAME: ${{ github.event.inputs.tag-name }}
+        with:
+          script: |
+            const tag = process.env.TAG_NAME;
+            const {owner, repo} = context.repo;
+
+            let existing;
+            try {
+              existing = await github.rest.git.getRef({owner, repo, ref: `tags/${tag}`});
+            } catch (error) {
+              if (error.status !== 404) throw error;
+              core.setOutput('resume', 'false');
+              return;
+            }
+
+            if (existing.data.object.type !== 'commit' || existing.data.object.sha !== context.sha) {
+              core.setFailed(
+                `Tag ${tag} exists and does not point at ${context.sha}. A tag is never moved: ` +
+                'release the next patch version instead.'
+              );
+              return;
+            }
+
+            try {
+              await github.rest.repos.getReleaseByTag({owner, repo, tag});
+              core.setFailed(`Tag ${tag} already has a published release. Release the next patch version instead.`);
+              return;
+            } catch (error) {
+              // Only a published release is found by its tag, so 404 means the draft was never finished.
+              if (error.status !== 404) throw error;
+            }
+
+            core.info(`Tag ${tag} already points at ${context.sha} with no published release: resuming.`);
+            core.setOutput('resume', 'true');
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
       - name: Check format of received target tag
+        if: steps.existing-tag.outputs.resume != 'true'
         id: check-version-tag
         uses: AbsaOSS/version-tag-check@4145e48bf3f77a5afff2ec9afdd8afb6b53bce34 # v1.0.0
         env:
@@ -75,6 +118,7 @@ jobs:
           should-exist: true
 
       - name: Create and push tag
+        if: steps.existing-tag.outputs.resume != 'true'
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           TAG_NAME: ${{ github.event.inputs.tag-name }}
