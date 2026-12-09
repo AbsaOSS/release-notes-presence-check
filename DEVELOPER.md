@@ -129,12 +129,8 @@ uv run python main.py
   - Why: callers pin the tag, so it must name a reviewed commit.
 - The tag is pushed when the workflow runs, not when the draft is published.
   - Why: deleting a draft leaves its tag; a wrong release is followed by the next patch, never by a moved tag.
-- A run that fails after the tag is pushed is run again, with **Re-run jobs** or a new dispatch with the same inputs;
-  it resumes from that tag → `.github/workflows/release_draft.yml::Look for the tag of an earlier run`
-  - It resumes only while the tag points at the commit the run started on and has no published release; otherwise it
-    fails and the next patch is released.
-  - **Re-run jobs** keeps the commit of the failed run, even after `master` has moved. A new dispatch starts on the
-    current head of `master`, so after `master` has moved it fails.
+- A run that fails after the tag is pushed leaves the tag and no draft; the run cannot be repeated, because the tag
+  check fails on a tag that exists. Release the next patch version.
 - Each merged pull request gives the bullet lines right under its `## Release Notes` heading.
 - The first non-empty line that is no bullet ends them: a wrapped bullet loses its rest, and all later bullets.
 - An issue or pull request labelled `no RN`, `duplicate`, `invalid`, `wontfix`, `operative`, `spike` or `pointer` gives
