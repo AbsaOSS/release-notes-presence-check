@@ -161,7 +161,7 @@ jobs:
             - {"title": "Entries to skip 🚫", "labels": "duplicate, invalid, wontfix, no RN", "hidden": true}
           duplicity-scope: 'none'
           warnings: true
-          skip-release-notes-labels: "no RN,duplicate,invalid,wontfix"
+          skip-release-notes-labels: "no RN,duplicate,invalid,wontfix,operative,spike,pointer"
           print-empty-chapters: false
           row-format-issue: '_{title}_ {developers} in {number}'
           row-format-pr: '_{title}_ {developers} in {number}'
