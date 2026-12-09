@@ -184,6 +184,34 @@ def test_run_skip_by_label(mocker):
     assert "Skipping release notes check because 'skip-release-notes-check' label is present." == message
 
 
+def test_run_skip_by_label_ignores_spaces_around_commas(mocker, monkeypatch):
+    env_vars = {
+        "INPUT_GITHUB_TOKEN": "fake_token",
+        "INPUT_PR_NUMBER": "109",
+        "INPUT_GITHUB_REPOSITORY": "owner/repo",
+        "INPUT_LOCATION": "body",
+        "INPUT_TITLE": "[Rr]elease [Nn]otes:",
+        "INPUT_SKIP_LABELS": "no RN, pr:no-release-notes ,",
+    }
+    for name, value in env_vars.items():
+        monkeypatch.setenv(name, value)
+
+    mock_repository_class = mocker.patch(
+        "release_notes_presence_check.release_notes_presence_check_action.GitHubRepository"
+    )
+    mock_repository_class.return_value.get_pr_info.return_value = {
+        "body": "No notes here.",
+        "labels": [{"name": "pr:no-release-notes"}],
+    }
+
+    action = ReleaseNotesPresenceCheckAction()
+    status, message = action.run()
+
+    assert action.skip_labels == ["no RN", "pr:no-release-notes"]
+    assert status is True
+    assert "Skipping release notes check because 'pr:no-release-notes' label is present." == message
+
+
 def test_run_fail_no_body(mocker):
     # Set environment variables
     env_vars = {
