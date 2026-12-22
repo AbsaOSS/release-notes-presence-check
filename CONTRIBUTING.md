@@ -3,7 +3,7 @@
 ## Purpose
 
 This page is how to contribute: reporting a bug, proposing a feature, and naming and describing branches and pull
-requests, with the checks that enforce each rule.
+requests.
 
 Read before: [README](README.md) · Next: [Developer guide](DEVELOPER.md)
 
@@ -28,7 +28,7 @@ Read before: [README](README.md) · Next: [Developer guide](DEVELOPER.md)
 
 - Search the [GitHub Issues](https://github.com/AbsaOSS/release-notes-presence-check/issues) first: the feature may be requested already.
 - Otherwise open an issue with the **Feature Request** form; the form sets the label.
-- Give a concrete example under **What Must Work**: the input, and what must come out or happen.
+- Give a concrete example: the input, and what must come out or happen.
 
 ## Contributing to Development
 
@@ -56,23 +56,9 @@ Examples:
 - `docs/203-improve-contribution-guide`
 - `chore/91-update-ci-python-version`
 
-Rename a branch before you push it:
-
-```shell
-git branch -m <prefix>/<issue>-<new-scope>
-```
-
-The `PR Requirements` check rejects a branch without an issue number. A Dependabot pull request skips it.
-
 ## PR Naming
 
 A PR title carries the issue number, in one of two forms: `#123: Title` or `123 - Title`.
-
-Examples:
-- `#567: Handle empty input`
-- `203 - Improve contribution guide`
-
-The `PR Requirements` check rejects any other title.
 
 ## PR Description
 
@@ -82,21 +68,18 @@ The PR body has these sections, as the [PR template](.github/pull_request_templa
 - **Release Notes**: one bullet per user-facing change, each on one line.
 - **Related**: the issue with a closing keyword, such as `Closes #123` or `Fixes #123`.
 
-`PR Requirements` checks the sections and the closing keyword. `check-release-notes` fails while the first
-release-notes bullet still starts with the template's `TBD`; it does not check later bullets. The label `no RN`
-skips the release notes, for a change users never see.
+`check-release-notes` fails while the first release-notes bullet still starts with the template's `TBD`; it does not
+check later bullets. The label `no RN` skips the release notes, for a change users never see.
 
 ## Target Branches
 
-A PR targets `main`, `master`, `support/*` or `release/*`. The `PR Requirements` check rejects any other target.
+A PR targets `master`, `support/*` or `release/*`.
 
 ## Review
 
 - A code owner reviews and approves every pull request ([CODEOWNERS](.github/CODEOWNERS)).
-- A GitHub Copilot review is optional; request it by hand.
-- The code owner checks each acceptance criterion against the code or page that delivers it, not against a test's name.
-- The `master` ruleset makes the checks of this page, and the gates, required for a merge.
-- It also requires signed commits, drops an approval after a new push, and allows only squash merges.
+- The reviewer checks the branch name, PR title and description; no check enforces them.
+- A merge needs signed commits and passing checks ([CI](DEVELOPER.md#ci)); only squash merges are allowed.
 
 ## Community and Communication
 

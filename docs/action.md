@@ -59,8 +59,9 @@ Release Notes:
 | `skip-labels` | no | empty | comma-separated labels; a pull request with one of them passes unchecked |
 | `skip-placeholders` | no | empty | comma-separated tokens; the check fails when the first bullet's first word is one |
 
-- Both lists ignore spaces around a comma: `no RN, pr:no-release-notes` names two labels.
-  - `v0.4.0` strips `skip-placeholders` only; there, write `skip-labels` with no space after a comma.
+- `skip-placeholders` ignores spaces around a comma; `skip-labels` does not.
+  - Write `skip-labels` with no space after a comma
+    ([#113](https://github.com/AbsaOSS/release-notes-presence-check/issues/113)).
 - The default `title` needs a colon; for a template heading `## Release Notes`, set `title: "## [Rr]elease [Nn]otes"`.
 
 ## Outputs

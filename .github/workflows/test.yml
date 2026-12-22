@@ -27,7 +27,7 @@ permissions:
 jobs:
   quality-gates:
     name: Quality Gates
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
 
     env:
       # Fail when uv.lock is out of date with pyproject.toml instead of updating it.
@@ -56,7 +56,7 @@ jobs:
 
   action-smoke-test:
     name: Action Smoke Test
-    runs-on: ubuntu-26.04
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       pull-requests: read
@@ -83,17 +83,3 @@ jobs:
           pr-number: 35
           title: '## [Rr]elease [Nn]otes'
           skip-placeholders: 'TBD'
-
-  # The one test check the master ruleset requires: it always runs, passes over a skipped job and fails on a
-  # failed or cancelled one, so every pull request reports it.
-  qa-gate:
-    name: QA Gate
-    needs: [ quality-gates, action-smoke-test ]
-    if: always()
-    runs-on: ubuntu-26.04
-    steps:
-      - name: Fail if any required job failed or was cancelled
-        if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
-        run: |
-          echo "::error::a required job failed or was cancelled."
-          exit 1

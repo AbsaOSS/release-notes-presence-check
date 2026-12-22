@@ -11,9 +11,7 @@ It runs on every pull request, so each merged change brings its own release-note
 
 - [Overview](#overview)
 - [Usage](#usage)
-- [Inputs and outputs](#inputs-and-outputs)
 - [Where next](#where-next)
-- [Developer Guide](#developer-guide)
 - [Contributing](#contributing)
 - [License](#license)
 - [Contact](#contact)
@@ -55,36 +53,17 @@ jobs:
 
 The `edited` and `labeled` types re-run the check when the description or the labels change.
 
-## Inputs and outputs
-
-Every input at a glance; required flags, defaults and formats are in the [action reference](docs/action.md#inputs).
-
-- `pr-number` (required): the pull request to check
-- `github-repository` (required): the repository that holds it, as `owner/repo`
-- `location`: where the release notes are; `body` only
-- `title`: the regular expression that finds the release-notes title
-- `skip-labels`: labels that skip the check
-- `skip-placeholders`: tokens that fail the check when the first bullet's first word is one
-
-The action sets no output: it passes or fails the step ([Outputs](docs/action.md#outputs)).
-
 ## Where next
 
 | I want to… | Read |
 |---|---|
 | set every input, know what passes and read an error | [Action reference](docs/action.md) |
-| turn merged pull requests' bullets into release notes | [generate-release-notes](https://github.com/AbsaOSS/generate-release-notes) |
 | set up the repository, run the gates, cut a release | [Developer guide](DEVELOPER.md) |
 | contribute a change | [Contributing](CONTRIBUTING.md) |
 
-## Developer Guide
-
-Setup, the gates, a local run, the action's runtime, CI, versioning, the release and the page rules:
-[DEVELOPER.md](DEVELOPER.md).
-
 ## Contributing
 
-Contributions are welcome. Bug reports, feature requests, and branch and pull request rules:
+Contributions are welcome. Bug reports, feature requests, and branch and pull request conventions:
 [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License

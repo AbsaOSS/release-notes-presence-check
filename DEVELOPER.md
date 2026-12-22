@@ -3,7 +3,7 @@
 ## Purpose
 
 This page is how to change this repository: setup, the quality gates, a local run, how the action runs, what CI
-runs, how a release is versioned and cut, and the page rules.
+runs, and how a release is versioned and cut.
 
 Read before: [README](README.md) · Next: [Contributing](CONTRIBUTING.md)
 
@@ -16,7 +16,6 @@ Read before: [README](README.md) · Next: [Contributing](CONTRIBUTING.md)
 - [CI](#ci)
 - [Versioning](#versioning)
 - [Release](#release)
-- [Writing documentation](#writing-documentation)
 
 ## Setup
 
@@ -47,6 +46,7 @@ step.
 | `make test` | pytest over `tests/` | pass |
 | `make coverage` | pytest with coverage | at least 80 % |
 
+- `make links` checks links and anchors in every Markdown page; it needs [lychee](https://lychee.cli.rs/) and the network.
 - `make help` lists every target; `make -k qa` reports every failing gate in one run.
 - `uv run ruff check --fix .` fixes many lint findings.
 - `uv audit` is a preview feature of uv; the `audit` target opts in with `--preview-features audit-command`.
@@ -84,24 +84,14 @@ uv run python main.py
 
 | Workflow | Runs on | Does |
 |---|---|---|
-| `test.yml` | every pull request | `Quality Gates`: `make -k qa` on Python 3.11; `Action Smoke Test`: the action through `uses: ./`; then `QA Gate` over both |
-| `check-pr-requirements.yml` | every pull request but Dependabot's | `PR Requirements`: the rules of [CONTRIBUTING.md](CONTRIBUTING.md) |
+| `test.yml` | every pull request | `Quality Gates`: `make -k qa` on Python 3.11; `Action Smoke Test`: the action through `uses: ./` |
 | `check_pr_release_notes.yml` | pull requests to `master` | `check-release-notes`: release notes present and the first bullet not the `TBD` placeholder |
-| `link-check.yml` | pushes to `master`, pull requests | lychee over the changed Markdown files: links and anchors |
-| `release_draft.yml` | manual, from `master` | the tag, the release notes and a draft release ([Release](#release)) |
+| `link-check.yml` | pushes to `master`, pull requests, manual | `make links` |
+| `release_draft.yml` | manual | the release notes, the tag and a draft release ([Release](#release)) |
 | `dependabot.yml` | Dependabot's pull requests | approval and auto-merge |
-| `aquasec-night-scan.yml` | nightly, manual | an Aqua security scan through the organization's reusable workflow and secrets |
 
-- `QA Gate` needs every other `test.yml` job and fails when one fails or is cancelled; a skipped job passes.
-  - Why: it always reports, so the ruleset names one test check, and a new job joins it through `needs`.
-- The `master` ruleset requires `QA Gate`, `PR Requirements` and `check-release-notes`.
-  - Dependabot's skip of `PR Requirements` reports success, so its pull requests still merge.
-- Every `uses:` is pinned to a full commit SHA, with the version in a trailing comment.
-- Every `runs-on` in this repository is `ubuntu-26.04`, not `ubuntu-latest`.
-  - Why: a new runner image then arrives as a reviewed pull request, not unannounced.
-  - The Aqua scan is the exception: the organization's reusable workflow runs it on `ubuntu-latest`.
-- The PR rules live in `CONTRIBUTING.md`, `.github/pull_request_template.md` and the two PR workflows: change them
-  together.
+- The `master` ruleset requires `Quality Gates`, `Action Smoke Test` and `check-release-notes`.
+- Every `uses:` of another repository is pinned to a full commit SHA.
 
 ## Versioning
 
@@ -121,69 +111,9 @@ uv run python main.py
 2. Actions → **Draft Release** → **Run workflow** on `master`, with `tag-name` `vX.Y.Z` and `from-tag-name` the
    previous tag → `.github/workflows/release_draft.yml`
    - From the CLI: `gh workflow run release_draft.yml --ref master -f tag-name=vX.Y.Z -f from-tag-name=vX.Y.W`.
-3. The workflow checks that the tag is well formed and a valid increment, tags the head of `master` and pushes the
-   tag, collects the release notes, then creates a draft release.
+3. The workflow checks the tag, collects the release notes, tags the commit it runs on, then creates a draft release.
 4. Review and edit the draft, then click **Publish release**.
 
-- The workflow fails unless it runs from `master` → `.github/workflows/release_draft.yml::Run only from master`
-  - Why: callers pin the tag, so it must name a reviewed commit.
-- The tag is pushed when the workflow runs, not when the draft is published.
-  - Why: deleting a draft leaves its tag; a wrong release is followed by the next patch, never by a moved tag.
-- A run that fails after the tag is pushed leaves the tag and no draft; the run cannot be repeated, because the tag
-  check fails on a tag that exists. Release the next patch version.
-- Each merged pull request gives the bullet lines right under its `## Release Notes` heading.
-- The first non-empty line that is no bullet ends them: a wrapped bullet loses its rest, and all later bullets.
-- An issue or pull request labelled `no RN`, `duplicate`, `invalid`, `wontfix`, `operative`, `spike` or `pointer` gives
-  nothing, even when it carries another label such as `bug`.
-  - Why: a hidden chapter hides only itself; the record would still reach the chapters of its other labels.
-- The chapters follow the labels the issue forms set.
-
-## Writing documentation
-
-These rules hold for every page: `README.md`, `CONTRIBUTING.md`, `DEVELOPER.md` and every page under `docs/`. This
-section is their only copy; they follow the
-[living-doc page rules](https://github.com/AbsaOSS/living-doc/blob/master/CONTRIBUTING.md#writing-documentation).
-
-### Pages
-
-| Page | Holds |
-|---|---|
-| `README.md` | the entry: what the action does, an overview, one usage step, the inputs and outputs at a glance, where next |
-| `docs/action.md` | the action reference: prerequisites, every input and output, the errors; the only page that defines an input or output |
-| `docs/<topic>.md` | one topic in depth, such as a specification or a feature guide |
-| `CONTRIBUTING.md` | issues, branches and pull requests |
-| `DEVELOPER.md` | setup, gates, local run, CI, versioning, release and these rules |
-
-- One fact, one page: a fact is defined on one page; other pages name it and link.
-- A moved page keeps a redirect stub at its old path: its `# Title`, a blank line and one
-  ``Moved to [`<path>`](<link>).`` line. No page links a stub.
-
-### Every page
-
-1. `# Title`.
-2. `## Purpose`: one to three sentences on what the page is for; then `Read before:` and `Next:` links where the page
-   sits on a reading path. `README.md`'s Purpose says what the action does instead.
-3. `## Contents`: one `- [title](#chapter)` line for each other `##` chapter, and nothing else.
-4. Only the parts the page needs.
-
-### Parts
-
-| Part | Form |
-|---|---|
-| Fact or decision list | one line per item |
-| Option list | every option with a one-line meaning; complete |
-| Why | one indented `Why:` line under a rule, at most 20 words |
-| Example | at most 20 lines |
-| Prose | only in Purpose and one-line list lead-ins; a block is at most four lines |
-| Language | sentences of at most 20 words; active voice; one term per idea |
-
-- Nothing planned is described as available.
-- The limits are targets: exceed one only with a reason, in an `<!-- over limit: <reason> -->` comment next to it.
-
-### Checks
-
-| Check | Where |
-|---|---|
-| links and their anchors resolve, in the changed Markdown files | `.github/workflows/link-check.yml` |
-
-To add a page: put it under `docs/`, give it Purpose and Contents, and link it from `README.md` § Where next.
+- Run it from `master` only: the workflow does not check the branch, and callers pin the tag.
+- The tag is pushed when the workflow runs, not when the draft is published; deleting a draft leaves its tag.
+- If creating the draft fails, the tag stays and the run cannot be repeated. Release the next patch version.
