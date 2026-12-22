@@ -109,7 +109,7 @@ uv run python main.py
    - The last one makes `version` in `pyproject.toml` the release (then `uv lock`) and moves every `uses:`
      example of this action to it.
 2. Actions → **Draft Release** → **Run workflow** on `master`, with `tag-name` `vX.Y.Z` and `from-tag-name` the
-   previous tag → `.github/workflows/release_draft.yml`
+   tag of the last published release → `.github/workflows/release_draft.yml`
    - From the CLI: `gh workflow run release_draft.yml --ref master -f tag-name=vX.Y.Z -f from-tag-name=vX.Y.W`.
 3. The workflow checks the tag, collects the release notes, tags the commit it runs on, then creates a draft release.
 4. Review and edit the draft, then click **Publish release**.
