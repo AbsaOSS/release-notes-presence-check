@@ -40,7 +40,7 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.14'
-      - uses: AbsaOSS/release-notes-presence-check@v0.4.0
+      - uses: AbsaOSS/release-notes-presence-check@v0.5.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:

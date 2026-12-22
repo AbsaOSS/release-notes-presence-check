@@ -22,7 +22,6 @@ Read before: [README](../README.md) · Next: [Developer guide](../DEVELOPER.md)
   - `secrets.GITHUB_TOKEN` with `pull-requests: read` is enough.
 - The action uses only the Python standard library, so it installs nothing
   - It never changes the caller's workspace, interpreter or `PATH`.
-  - `v0.4.0` differs: it creates `.venv` in the caller's workspace and installs its dependencies there with `pip`.
   - How it runs: [Action runtime](../DEVELOPER.md#action-runtime).
 - It runs on Linux runners: its steps use bash and GNU `grep -P`
 
@@ -93,4 +92,3 @@ The action sets no output; it passes or fails the step. Where a failed step show
 | a Python `re.error` traceback, named `re.PatternError` from Python 3.13 | `title` is not a valid regular expression |
 
 - A `Failure:` line stops the step before it reads the pull request.
-- `v0.4.0` has no `Error fetching PR details: <reason>` message: an unanswered request ends in a Python traceback.

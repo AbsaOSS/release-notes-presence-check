@@ -95,8 +95,8 @@ uv run python main.py
 
 ## Versioning
 
-- Releases follow Semantic Versioning: `vMAJOR.MINOR.PATCH`; the latest is `v0.4.0`.
-- Callers pin a release tag, such as `@v0.4.0`, or its commit SHA.
+- Releases follow Semantic Versioning: `vMAJOR.MINOR.PATCH`.
+- Callers pin a release tag, such as `@v0.5.0`, or its commit SHA.
 - While the version is `0.x`, a minor release may break and a patch never does; the release notes name each breaking
   change with its migration.
 - The inputs, their defaults and the pass rules are the contract: changing one is a breaking change.
