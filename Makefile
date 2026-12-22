@@ -56,12 +56,8 @@ coverage: ## Run unit tests with coverage (minimum 80 %)
 	uv run pytest --cov=. -v tests/ --cov-fail-under=80
 
 # Not part of qa: it needs lychee on PATH and the network. CI runs it in .github/workflows/link-check.yml.
-# This repository's own blob/master links are checked against this checkout, so a new or moved page passes.
-# Other Markdown links on github.com are read from raw.githubusercontent.com.
 links: ## Check links and anchors in every Markdown page (needs lychee)
 	git ls-files -z '*.md' | xargs -0 lychee --no-progress --hidden --include-fragments \
-		--max-retries 3 --retry-wait-time 5 --host-concurrency 1 --host-request-interval 1s \
-		--remap 'https://github\.com/AbsaOSS/release-notes-presence-check/blob/master/(.*) file://$(CURDIR)/$$1' \
-		--remap 'https://github\.com/([^/]+)/([^/]+)/blob/([^/]+)/(.*\.md)(#.*)? https://raw.githubusercontent.com/$$1/$$2/$$3/$$4$$5'
+		--max-retries 3 --retry-wait-time 5
 
 qa: lint format-check security complexity audit typecheck coverage ## Run all quality gates enforced in CI
