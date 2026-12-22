@@ -36,7 +36,7 @@ inputs:
     required: false
     default: ''
   skip-placeholders:
-    description: 'Comma-separated list of placeholder tokens (e.g. TBD, ToDo) that will be ignored when checking for release notes presence.'
+    description: 'Comma-separated placeholder tokens (e.g. TBD, ToDo). The check fails if the first word of the first release-notes bullet is one of these tokens.'
     required: false
     default: ''
 
