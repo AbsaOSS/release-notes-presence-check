@@ -395,3 +395,32 @@ def test_run_fail_placeholder(mocker):
     status, message = action.run()
     assert status is False
     assert "Placeholder release notes found" in message
+
+# test placeholder punctuation
+
+
+@pytest.mark.parametrize("token", ["N/A", "To-Do", "TBD:"])
+def test_run_fail_placeholder_punctuation(mocker, token):
+    env_vars = {
+        "INPUT_GITHUB_TOKEN": "fake_token",
+        "INPUT_PR_NUMBER": "109",
+        "INPUT_GITHUB_REPOSITORY": "owner/repo",
+        "INPUT_LOCATION": "body",
+        "INPUT_TITLE": "[Rr]elease [Nn]otes:",
+        "INPUT_SKIP_LABELS": "",
+        "INPUT_SKIP_PLACEHOLDERS": "TBD,To-Do,N/A",
+        "INPUT_FAILS_ON_ERROR": "true",
+    }
+    os.environ.update(env_vars)
+    mock_repository_class = mocker.patch(
+        "release_notes_presence_check.release_notes_presence_check_action.GitHubRepository"
+    )
+    mock_repository_instance = mock_repository_class.return_value
+    mock_repository_instance.get_pr_info.return_value = {
+        "body": f"Release Notes:\n- {token} description",
+        "labels": [{"name": "bug"}],
+    }
+    action = ReleaseNotesPresenceCheckAction()
+    status, message = action.run()
+    assert status is False
+    assert "Placeholder release notes found" in message
