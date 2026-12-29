@@ -42,7 +42,8 @@ class ReleaseNotesPresenceCheckAction:
         self.github_token: str = get_action_input("GITHUB_TOKEN", "")
         self.location: str = get_action_input("LOCATION", "body")
         self.title: str = get_action_input("TITLE", "[Rr]elease [Nn]otes:")
-        self.skip_labels: list[str] = get_action_input("SKIP_LABELS", default="").split(",")
+        raw_skip_labels_input: str = get_action_input("SKIP_LABELS", default="")
+        self.skip_labels: list[str] = [label.strip() for label in raw_skip_labels_input.split(",") if label.strip()]
         raw_placeholder_input: str = get_action_input("SKIP_PLACEHOLDERS", default="")
         self.skip_placeholders: set[str] = {p for p in (item.strip() for item in raw_placeholder_input.split(",")) if p}
 
@@ -108,9 +109,12 @@ class ReleaseNotesPresenceCheckAction:
         if not text_below_release_notes or not text_below_release_notes[0].strip().startswith(("-", "+", "*")):
             return False, "Error: No bullet list found directly under release notes tag."
 
-        # Check for placeholder values in the first bullet point (single regex pass)
-        bullet_match = re.match(r"^\s*[-+*]\s*([A-Za-z0-9_]+)", text_below_release_notes[0])
-        if bullet_match and bullet_match.group(1) in self.skip_placeholders:
+        # Check for placeholder values at the start of the first bullet point
+        first_bullet = text_below_release_notes[0]
+        if any(
+            re.match(rf"^\s*[-+*]\s*{re.escape(token)}(?![A-Za-z0-9_])", first_bullet)
+            for token in self.skip_placeholders
+        ):
             return False, "Error: Placeholder release notes found. Replace template values."
 
         return True, "Release Notes detected."
