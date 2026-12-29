@@ -20,6 +20,7 @@ This module provides utilities for GitHub Actions.
 
 import os
 import sys
+from typing import NoReturn
 
 
 def get_action_input(name: str, default: str | None = None) -> str:
@@ -34,7 +35,7 @@ def get_action_input(name: str, default: str | None = None) -> str:
     return os.getenv(f"INPUT_{name.replace('-', '_').upper()}", default=default if default else "")
 
 
-def set_action_failed(message: str) -> None:
+def set_action_failed(message: str) -> NoReturn:
     """
     Mark the GitHub Action as failed and exit with an error message.
 

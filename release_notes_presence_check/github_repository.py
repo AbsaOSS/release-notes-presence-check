@@ -18,13 +18,12 @@
 This module contains the GitHubRepository class that is used to interact with the GitHub API.
 """
 
+import http.client
 import json
-import logging
-import sys
 import urllib.error
 import urllib.request
 
-logger = logging.getLogger(__name__)
+from release_notes_presence_check.utils.gh_action import set_action_failed
 
 
 class GitHubRepository:
@@ -58,8 +57,11 @@ class GitHubRepository:
             with urllib.request.urlopen(request, timeout=5) as response:  # noqa: S310 - fixed https:// URL
                 return json.load(response)
         except urllib.error.HTTPError as error:
-            logger.error("Error fetching PR details. Status code: %s", error.code)
-        except OSError as error:
-            # Connection failures, DNS errors and timeouts.
-            logger.error("Error fetching PR details: %s", error)
-        sys.exit(1)
+            reason = f"{error.code} {error.reason}"
+        except (OSError, http.client.HTTPException, json.JSONDecodeError) as error:
+            # Connection failures, DNS errors, timeouts, truncated or non-JSON responses.
+            reason = f"{type(error).__name__}: {error}"
+        except ValueError as error:
+            # The message is left out: for a malformed header it contains the token.
+            reason = f"{type(error).__name__}: invalid request header or response encoding"
+        set_action_failed(f"Failed to fetch PR #{pr_number} details: {reason}")
