@@ -15,17 +15,17 @@
 #
 
 # Entry points for local development and CI (.github/workflows/test.yml).
-# Every tool runs through uv, so local runs and CI use the versions pinned in uv.lock.
+# Every Python tool runs through uv, so local runs and CI use the versions pinned in uv.lock.
 # CI sets UV_LOCKED=1, so an outdated uv.lock fails the build instead of being updated.
 
 .DEFAULT_GOAL := help
 
-.PHONY: help setup lint format format-check security complexity audit typecheck test coverage check
+.PHONY: help setup lint format format-check security complexity audit typecheck test coverage links qa
 
 help: ## List available targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "}; {printf "  %-14s %s\n", $$1, $$2}'
 
-setup: ## Create .venv with runtime and dev dependencies from uv.lock
+setup: ## Create .venv with the dev dependencies from uv.lock
 	uv sync
 
 lint: ## Lint with Ruff (all rules configured in pyproject.toml)
@@ -55,4 +55,9 @@ test: ## Run unit tests
 coverage: ## Run unit tests with coverage (minimum 80 %)
 	uv run pytest --cov=. -v tests/ --cov-fail-under=80
 
-check: lint format-check security complexity audit typecheck coverage ## Run all quality gates enforced in CI
+# Not part of qa: it needs lychee on PATH and the network. CI runs it in .github/workflows/link-check.yml.
+links: ## Check links and anchors in every Markdown page (needs lychee)
+	git ls-files -z '*.md' | xargs -0 lychee --no-progress --hidden --include-fragments \
+		--max-retries 3 --retry-wait-time 5
+
+qa: lint format-check security complexity audit typecheck coverage ## Run all quality gates enforced in CI
